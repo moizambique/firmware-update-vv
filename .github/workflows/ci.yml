@@ -21,7 +21,9 @@ jobs:
       - name: Traceability matrix
         run: python tools/traceability.py | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Mutation spot-check
-        run: python tools/mutation_check.py
+        run: |
+          sudo apt-get install -y ninja-build
+          python tools/mutation_check.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
