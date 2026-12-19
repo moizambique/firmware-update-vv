@@ -9,7 +9,7 @@
 //   STATUS                         slot states, versions and boot attempts
 //   POWERCUT <n>                   interrupt the n-th flash operation from now
 //   POWERON                        restore power and reset (the bootloader restarts)
-//   ROT <A|B> <offset> <hex mask>  flip bits inside a slot (bit rot)
+//   ROT <A|B|M> <offset> <hex mask> flip bits inside a slot or the metadata area (bit rot)
 //   OPS                            number of flash operations so far
 //   QUIT
 #include <cstdio>
@@ -128,11 +128,13 @@ int main() {
             in >> slot_s >> off_s >> mask_s;
             uint32_t off = 0;
             std::vector<uint8_t> mask;
-            if ((slot_s != "A" && slot_s != "B") || !parse_uint(off_s, off) || !from_hex(mask_s, mask) ||
-                mask.size() != 1 || off >= fwu::kSlotSize) {
+            const uint32_t limit = slot_s == "M" ? fwu::kMetaSectors * fwu::kSectorSize : fwu::kSlotSize;
+            if ((slot_s != "A" && slot_s != "B" && slot_s != "M") || !parse_uint(off_s, off) ||
+                !from_hex(mask_s, mask) || mask.size() != 1 || off >= limit) {
                 std::puts("ERR BAD_ARGUMENT");
             } else {
-                flash.flip_bits(fwu::slot_base(slot_s == "A" ? 0 : 1) + off, mask[0]);
+                const uint32_t base = slot_s == "M" ? 0 : fwu::slot_base(slot_s == "A" ? 0 : 1);
+                flash.flip_bits(base + off, mask[0]);
                 std::puts("OK");
             }
         } else if (cmd == "OPS") {
