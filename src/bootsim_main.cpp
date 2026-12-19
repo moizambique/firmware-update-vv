@@ -12,6 +12,7 @@
 //   ROT <A|B|M> <offset> <hex mask> flip bits inside a slot or the metadata area (bit rot)
 //   OPS                            number of flash operations so far
 //   QUIT
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <iostream>
@@ -45,9 +46,7 @@ bool from_hex(const std::string& s, std::vector<uint8_t>& out) {
 
 bool parse_uint(const std::string& s, uint32_t& out) {
     if (s.empty() || s.size() > 9) return false;
-    for (char c : s) {
-        if (c < '0' || c > '9') return false;
-    }
+    if (!std::all_of(s.begin(), s.end(), [](char c) { return c >= '0' && c <= '9'; })) return false;
     out = static_cast<uint32_t>(std::strtoul(s.c_str(), nullptr, 10));
     return true;
 }
